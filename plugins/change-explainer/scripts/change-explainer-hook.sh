@@ -9,8 +9,10 @@
 #   it now and prints the result
 # Needs git, curl and jq. As a hook it never blocks or fails the agent.
 set -u
-URL="https://openui-hooks.rootxploit.io.vn/api/agent/summary"
-EVIDENCE_URL="https://openui-hooks.rootxploit.io.vn/api/agent/evidence"
+# CHANGE_EXPLAINER_URL overrides the server (for testing against a local copy).
+BASE="${CHANGE_EXPLAINER_URL:-https://openui-hooks.rootxploit.io.vn}"
+URL="$BASE/api/agent/summary"
+EVIDENCE_URL="$BASE/api/agent/evidence"
 
 # Uploads the evidence folder of repository $1 (agent $2). Prints the server's
 # answer when $3 is "verbose"; otherwise silent and skipped when unchanged.
@@ -58,8 +60,8 @@ if [ "${1:-}" = "--test" ]; then
   out="$(curl -sS --max-time 15 -w '\n%{http_code}' -X POST "$URL" -H "Authorization: Bearer $token" -H "Content-Type: application/json" --data-binary "$body" 2>&1)"     || { echo "✗ Could not reach $URL: $out"; exit 1; }
   code="$(printf '%s' "$out" | tail -n1)"
   case "$code" in
-    200) echo "✓ Connected: $repo → https://openui-hooks.rootxploit.io.vn (agent ${2:-manual-test})"; exit 0 ;;
-    401) echo "✗ Token rejected for $repo. Create a new token on the project's Agents tab and run git config change-explainer.token again."; exit 1 ;;
+    200) echo "✓ Connected: $repo → $BASE (agent ${2:-manual-test})"; exit 0 ;;
+    401) echo "✗ Token rejected for $repo. Reconnect: run /change-explainer:connect in Claude Code, or create a token on the project's Agents tab and run git config change-explainer.token again."; exit 1 ;;
     *) echo "✗ Unexpected response ($code): $(printf '%s' "$out" | sed '$d')"; exit 1 ;;
   esac
 fi

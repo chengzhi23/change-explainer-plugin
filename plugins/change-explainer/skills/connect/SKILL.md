@@ -13,19 +13,21 @@ Hook script: `${CLAUDE_PLUGIN_ROOT}/scripts/change-explainer-hook.sh`
 
 1. **Check the repository.** Run `git remote get-url origin`. It must be a GitHub repository. Work out `owner/repo` from it. Check that `jq` and `curl` are installed (`command -v jq curl`). If `jq` is missing, tell the user how to install it for their OS and stop.
 
-2. **Check for an existing token.** Run `git config --get change-explainer.token >/dev/null && echo set || echo missing`. Never print the token itself. If it is set, go to step 4.
+2. **Check for an existing token.** Run `git config --get change-explainer.token >/dev/null && echo set || echo missing`. Never print the token itself. If it is set, go to step 4; if that test fails with "Token rejected", come back to step 3.
 
-3. **Get a token.** Tell the user:
-   - Open `https://openui.rootxploit.io.vn/projects/<owner>/<repo>/agents` and click **Create token**. Copy it: it is shown once.
-   - If the project is not on the dashboard, install the Change Explainer GitHub App on the repository first (from the dashboard's home page).
-   - Then run this in the Claude Code prompt, with the token in place of `<token>`:
-     `! git config change-explainer.token <token>`
+3. **Connect with a device login.** No token is copied by hand.
+   1. Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/connect.sh" start`. It prints a code like `BCDF-2345` and an approval link.
+   2. Show the user both, as a clickable link, and tell them: open it, check the code matches, and click **Approve**. They must be signed in to the dashboard. If the page says the repository is not on Change Explainer, they need to install the Change Explainer GitHub App on it first (from the dashboard's projects page).
+   3. Right away, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/connect.sh" wait` with a Bash timeout of 300000 ms. It waits up to 4 minutes, saves this machine's own token into `.git/config` without printing it, and tests the connection.
+      - `✓ Approved` and `✓ Connected`: done.
+      - `… Still waiting`: ask the user whether they approved it, then run `wait` again.
+      - `denied` or `expired`: start again from step 1 if the user wants.
 
-   Tell them to run it with `!` themselves: never ask them to paste the token into the chat, and never write, echo or log it yourself. Wait until they say it's done.
+   **Manual fallback** (only if the device login can't work, e.g. the user can't reach the dashboard from a browser): they create a token on `https://openui.rootxploit.io.vn/projects/<owner>/<repo>/agents` (Manual token) and run `! git config change-explainer.token <token>` in the Claude Code prompt themselves. Never ask them to paste a token into the chat, and never write, echo or log one yourself.
 
-4. **Test the connection.** Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/change-explainer-hook.sh" --test claude-code` and report the result.
-   - `✓ Connected`: done. The Agents page now shows the connection as green.
-   - `Token rejected`: the token is wrong or was replaced. Go back to step 3.
+4. **Test the connection** (if step 3 did not already): run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/change-explainer-hook.sh" --test claude-code` and report the result.
+   - `✓ Connected`: done. The Agents page shows the connection as green and lists this machine.
+   - `Token rejected`: the token was revoked or replaced. Go back to step 3.
    - Anything else: show the message and stop.
 
 5. **Remove a hand-installed hook.** Search `~/.claude/settings.json`, `.claude/settings.json` and `.claude/settings.local.json` for `change-explainer-hook.sh`. If a Stop hook there runs it, summaries would be sent twice. Show the user the entry and offer to remove it. Remove it only if they agree.
