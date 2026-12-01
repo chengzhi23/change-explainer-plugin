@@ -1,0 +1,12 @@
+{
+  "name": "change-explainer",
+  "description": "Claude Code plugin for Change Explainer: explains AI-written pull requests to the people who merge them.",
+  "owner": { "name": "Change Explainer" },
+  "plugins": [
+    {
+      "name": "change-explainer",
+      "source": "./plugins/change-explainer",
+      "description": "Connects a repository to Change Explainer, sends the agent's end-of-task summaries, builds the knowledge base and captures change evidence."
+    }
+  ]
+}

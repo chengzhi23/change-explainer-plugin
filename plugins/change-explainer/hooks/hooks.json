@@ -1,0 +1,12 @@
+{
+  "description": "Sends the agent's final message (and any change evidence) to Change Explainer for this branch's pull request. Does nothing in repositories without a Change Explainer token.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/change-explainer-hook.sh"], "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}
