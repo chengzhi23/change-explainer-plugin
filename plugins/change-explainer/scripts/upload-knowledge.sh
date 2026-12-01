@@ -3,9 +3,10 @@
 #   upload-knowledge.sh [--readme FILE] [--diagrams DIR] [--no-readme] [--dry-run]
 # Defaults: README.md and docs/architecture/*.mmd. Each diagram's name is its
 # first line "%% Name", or the file name ("data-flow.mmd" → "Data flow").
-# The README is saved as the project's README; diagrams arrive as drafts on
-# the Knowledge page, to be checked and saved there. Needs git, curl and jq,
-# and the token from /change-explainer:connect (git config change-explainer.token).
+# Both apply straight away: the README becomes the project's README, and each
+# diagram replaces the one with the same name (or is added). A diagram the
+# server can't read becomes a draft on the Knowledge page. Needs git, curl and
+# jq, and the token from /change-explainer:connect (git config change-explainer.token).
 set -euo pipefail
 URL="${CHANGE_EXPLAINER_URL:-https://openui-hooks.rootxploit.io.vn}/api/agent/knowledge"
 
@@ -60,7 +61,11 @@ out="$(curl -sS --max-time 30 -w '\n%{http_code}' -X POST "$URL" -H "Authorizati
 code="$(printf '%s' "$out" | tail -n1)"
 resp="$(printf '%s' "$out" | sed '$d')"
 case "$code" in
-  200) echo "✓ Uploaded. Review and save the diagrams at: $(jq -r '.review' <<<"$resp")" ;;
+  200)
+    echo "✓ Uploaded$(jq -r 'if .readme then " (README saved)" else "" end' <<<"$resp")."
+    jq -r '.diagrams[]? | "  \(.name): \(if .result == "draft" then "NOT applied: \(.error) (fix it on the Knowledge page)" else .result end)"' <<<"$resp"
+    echo "Knowledge page: $(jq -r '.review' <<<"$resp")"
+    [ "$(jq '[.diagrams[]? | select(.result == "draft")] | length' <<<"$resp")" = 0 ] || exit 4 ;;
   401) echo "✗ Token rejected for $repo. Run /change-explainer:connect again."; exit 1 ;;
   *) echo "✗ Upload failed ($code): $resp"; exit 1 ;;
 esac

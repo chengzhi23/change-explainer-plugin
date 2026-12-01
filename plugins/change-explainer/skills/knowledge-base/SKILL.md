@@ -58,9 +58,9 @@ Every file must follow these rules exactly. Change Explainer parses them with Me
 
 ## 4. Upload
 
-1. Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/upload-knowledge.sh" --dry-run` and show the user what would be sent (README size, diagram names), the files you created or changed, and your "Unknown" list.
-2. Ask whether to upload. Only upload after they agree: run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/upload-knowledge.sh"`.
-3. If it says there is no token or the token was rejected, run the `/change-explainer:connect` skill first, then upload again.
-4. On success, give the user the review link it prints. The README is saved straight away. The diagrams arrive as **drafts** on the Knowledge page: they must open it, check each diagram, and click Save. Only saved diagrams are used to review pull requests.
+1. Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/upload-knowledge.sh"`. Everything applies straight away: the README, and each diagram replaces the one with the same name (or is added).
+2. If it says there is no token or the token was rejected, run the `/change-explainer:connect` skill first, then upload again.
+3. If a diagram is reported as `NOT applied` (exit code 4), the server could not read its Mermaid: fix the file using the error it prints and upload again. It also waits as a draft on the Knowledge page.
+4. Tell the user what was applied, the files you created or changed, your "Unknown" list, and the Knowledge page link it prints.
 
-The README and diagram files are normal repository files. Suggest committing them, so the next update starts from them.
+The README and diagram files are normal repository files. Tell the user to commit them: after that, every merged PR that changes a `docs/architecture/*.mmd` file updates that diagram on Change Explainer automatically, and other merges update diagrams from the PR's report.
