@@ -12,6 +12,9 @@ set -u
 # CHANGE_EXPLAINER_URL overrides the server (for testing against a local copy).
 BASE="${CHANGE_EXPLAINER_URL:-https://openui-hooks.rootxploit.io.vn}"
 URL="$BASE/api/agent/summary"
+# Dashboard links printed for the user. With CHANGE_EXPLAINER_URL set (a local
+# copy), the dashboard is on the same origin.
+DASHBOARD="${CHANGE_EXPLAINER_DASHBOARD:-${CHANGE_EXPLAINER_URL:-https://openui.rootxploit.io.vn}}"
 EVIDENCE_URL="$BASE/api/agent/evidence"
 
 # Uploads the evidence folder of repository $1 (agent $2). Prints the server's
@@ -37,7 +40,10 @@ upload_evidence() {
   code="$(printf '%s' "$out" | tail -n1)"
   if [ "$code" = 200 ]; then
     printf '%s' "$stamp" > "$ev/.uploaded"
-    [ "$mode" = verbose ] && echo "✓ Evidence uploaded for $repo@$branch ($(printf '%s' "$out" | sed '$d'))"
+    if [ "$mode" = verbose ]; then
+      echo "✓ Evidence uploaded for $repo@$branch ($(printf '%s' "$out" | sed '$d'))"
+      echo "Pull requests: $DASHBOARD/projects/$repo"
+    fi
     return 0
   fi
   [ "$mode" = verbose ] && echo "✗ Upload failed ($code): $(printf '%s' "$out" | sed '$d')"
@@ -60,8 +66,10 @@ if [ "${1:-}" = "--test" ]; then
   out="$(curl -sS --max-time 15 -w '\n%{http_code}' -X POST "$URL" -H "Authorization: Bearer $token" -H "Content-Type: application/json" --data-binary "$body" 2>&1)"     || { echo "✗ Could not reach $URL: $out"; exit 1; }
   code="$(printf '%s' "$out" | tail -n1)"
   case "$code" in
-    200) echo "✓ Connected: $repo → $BASE (agent ${2:-manual-test})"; exit 0 ;;
-    401) echo "✗ Token rejected for $repo. Reconnect: run /change-explainer:connect in Claude Code, or create a token on the project's Agents tab and run git config change-explainer.token again."; exit 1 ;;
+    200) echo "✓ Connected: $repo → $BASE (agent ${2:-manual-test})"
+         echo "Agents page: $DASHBOARD/projects/$repo/agents"; exit 0 ;;
+    401) echo "✗ Token rejected for $repo. Reconnect: run /change-explainer:connect in Claude Code, or create a token on the project's Agents tab and run git config change-explainer.token again."
+         echo "Agents page: $DASHBOARD/projects/$repo/agents"; exit 1 ;;
     *) echo "✗ Unexpected response ($code): $(printf '%s' "$out" | sed '$d')"; exit 1 ;;
   esac
 fi

@@ -56,7 +56,8 @@ case "${1:-}" in
         expired) rm -f "$state"; echo "✗ The code expired or was already used. Run: connect.sh start"; exit 1 ;;
       esac
       if [ "$(date +%s)" -ge "$end" ]; then
-        echo "… Still waiting for approval at $(jq -r .verification_uri "$state"). Run: connect.sh wait"
+        echo "… Still waiting for approval. Run: connect.sh wait"
+        echo "Approve at: $(jq -r .verification_uri "$state")"
         exit 3
       fi
       sleep "$interval"

@@ -9,6 +9,8 @@ Change Explainer compares every pull request against two things: the README (onl
 
 Upload script: `${CLAUDE_PLUGIN_ROOT}/scripts/upload-knowledge.sh`
 
+**Links go in your reply.** The user does not see command output unless they expand it. Whenever a script prints a link (a line like `Approve at: …`, `Agents page: …`, `Knowledge page: …` or `Pull requests: …`), copy it into your reply as a clickable Markdown link, in full. Never say "see the output above" or "the link it prints".
+
 Work only from what is in the repository (code, config, infrastructure files, docs). Never invent components, services or numbers. If something is unclear, write "Unknown:" and what is missing. Never include secrets, keys, tokens or real credentials. If the README or diagrams already exist, update them rather than starting over, and keep existing node ids.
 
 ## 1. README overview (at the very top of README.md)
@@ -61,6 +63,6 @@ Every file must follow these rules exactly. Change Explainer parses them with Me
 1. Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/upload-knowledge.sh"`. Everything applies straight away: the README, and each diagram replaces the one with the same name (or is added).
 2. If it says there is no token or the token was rejected, run the `/change-explainer:connect` skill first, then upload again.
 3. If a diagram is reported as `NOT applied` (exit code 4), the server could not read its Mermaid: fix the file using the error it prints and upload again. It also waits as a draft on the Knowledge page.
-4. Tell the user what was applied, the files you created or changed, your "Unknown" list, and the Knowledge page link it prints.
+4. Tell the user what was applied, the files you created or changed, and your "Unknown" list. Include the full `Knowledge page:` link as a clickable Markdown link.
 
 The README and diagram files are normal repository files. Tell the user to commit them: after that, every merged PR that changes a `docs/architecture/*.mmd` file updates that diagram on Change Explainer automatically, and other merges update diagrams from the PR's report.

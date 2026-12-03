@@ -9,6 +9,8 @@ Change Explainer shows evidence next to each pull request: what a changed page l
 
 Hook script: `${CLAUDE_PLUGIN_ROOT}/scripts/change-explainer-hook.sh`
 
+**Links go in your reply.** The user does not see command output unless they expand it. Whenever a script prints a link (a line like `Approve at: …`, `Agents page: …`, `Knowledge page: …` or `Pull requests: …`), copy it into your reply as a clickable Markdown link, in full. Never say "see the output above" or "the link it prints".
+
 Evidence is tied to the current commit, so finish and push your changes first. Never include secrets, tokens, cookies or personal data in screenshots or response bodies.
 
 ## 1. Set up both sides
@@ -57,6 +59,6 @@ Write `.change-explainer/evidence/manifest.json`, with the images in the same fo
 
 1. Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/change-explainer-hook.sh" --evidence claude-code` from the repository root and report the result. If it says there is no token or the token was rejected, run `/change-explainer:connect` first.
 2. Stop the base server and remove the worktree: `git worktree remove --force <temp-dir>/base`.
-3. Tell the user that the evidence shows in the pull request's Evidence (Proof) tab on Change Explainer.
+3. Tell the user that the evidence shows in the pull request's Evidence (Proof) tab on Change Explainer, with a clickable link. If you know the PR number (e.g. from `gh pr view --json number`), link the report itself: the `Pull requests:` link followed by `/pull/<number>`. Otherwise give the `Pull requests:` link.
 
 The Stop hook also uploads the folder at the end of a turn when it changed, so evidence captured later in the session still arrives.
