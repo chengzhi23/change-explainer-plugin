@@ -3,7 +3,7 @@
   "displayName": "Change Explainer",
   "description": "Connects a repository to Change Explainer, sends the agent's end-of-task summaries, builds the knowledge base and captures change evidence.",
   "author": { "name": "Change Explainer" },
-  "homepage": "https://github.com/thanhtranngoc2211/change-explainer-plugin",
-  "repository": "https://github.com/thanhtranngoc2211/change-explainer-plugin",
+  "homepage": "https://github.com/chengzhi23/change-explainer-plugin",
+  "repository": "https://github.com/chengzhi23/change-explainer-plugin",
   "keywords": ["pull-requests", "code-review", "architecture", "knowledge-base"]
 }

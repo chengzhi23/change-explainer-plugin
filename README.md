@@ -16,7 +16,7 @@ You can also just ask, e.g. "connect Change Explainer" or "build the knowledge b
 In Claude Code:
 
 ```
-/plugin marketplace add thanhtranngoc2211/change-explainer-plugin
+/plugin marketplace add chengzhi23/change-explainer-plugin
 /plugin install change-explainer@change-explainer
 ```
 
